@@ -30,4 +30,27 @@ const parseStudent = (line: string): Student => {
 const isAdmitted = (student: Student): boolean => 
   student.status === "допущен";
 
-export { Student, Result, parseStudent, isAdmitted };
+const calculatePercentage = (maxScore: number, student: Student): number => 
+  Math.round(((student.examScore + student.projectScore) / maxScore) * 100);
+
+const getGrade = (percentage: number): string => {
+  if (percentage >= 90) return "Отлично";
+  if (percentage >= 75) return "Хорошо";
+  if (percentage >= 60) return "Удовлетворительно";
+  return "Неудовлетворительно";
+};
+
+const createResult = (maxScore: number, student: Student): Result => {
+  const percentage = calculatePercentage(maxScore, student);
+  return {
+    name: student.name,
+    group: student.group,
+    examScore: student.examScore,
+    projectScore: student.projectScore,
+    status: student.status,
+    percentage,
+    grade: getGrade(percentage)
+  };
+};
+
+export { Student, Result, parseStudent, isAdmitted, calculatePercentage, getGrade, createResult };
