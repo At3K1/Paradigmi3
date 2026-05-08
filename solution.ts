@@ -53,4 +53,44 @@ const createResult = (maxScore: number, student: Student): Result => {
   };
 };
 
-export { Student, Result, parseStudent, isAdmitted, calculatePercentage, getGrade, createResult };
+const formatResult = (result: Result): string =>
+  `${result.name}, ${result.group}, ${result.examScore}, ${result.projectScore}, ${result.status}, ${result.percentage}%, ${result.grade}`;
+
+const processStudents = (maxScore: number, lines: string[]): string[] =>
+  lines
+    .map(parseStudent)
+    .filter(isAdmitted)
+    .map(student => createResult(maxScore, student))
+    .map(formatResult);
+
+const main = async (): Promise<void> => {
+  const readline = require('readline');
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+    terminal: false
+  });
+
+  let maxScore: number = 0;
+  const lines: string[] = [];
+  let isFirstLine = true;
+
+  for await (const line of rl) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+
+    if (isFirstLine) {
+      maxScore = parseInt(trimmed);
+      isFirstLine = false;
+    } else {
+      lines.push(trimmed);
+    }
+  }
+
+  const results = processStudents(maxScore, lines);
+  results.forEach(result => console.log(result));
+};
+
+main().catch(console.error);
+
+export { Student, Result, parseStudent, isAdmitted, calculatePercentage, getGrade, createResult, formatResult, processStudents };
